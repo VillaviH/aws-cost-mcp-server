@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Costos AWS - Enero 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Amazon Ember', 'Helvetica Neue', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #232F3E 0%, #1a242f 100%);
+            color: #232F3E;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #232F3E 0%, #37475A 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .aws-logo {
+            color: #FF9900;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #FF9900 0%, #FF7700 100%);
+            color: white;
+            padding: 35px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(255, 153, 0, 0.3);
+        }
+        
+        .summary-card h2 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+        
+        .cost-amount {
+            font-size: 3.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .summary-info {
+            font-size: 1.1em;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            color: #232F3E;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #FF9900;
+            font-weight: 400;
+        }
+        
+        .service-card {
+            background: #F9FAFB;
+            border-left: 6px solid #FF9900;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .service-card:hover {
+            transform: translateX(8px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+        
+        .service-card.top-1 {
+            border-left-color: #D13212;
+            background: linear-gradient(to right, #fff5f5 0%, #F9FAFB 100%);
+        }
+        
+        .service-card.top-2 {
+            border-left-color: #FF9900;
+            background: linear-gradient(to right, #fff9f0 0%, #F9FAFB 100%);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .badge-danger {
+            background: #D13212;
+            color: white;
+        }
+        
+        .badge-warning {
+            background: #FF9900;
+            color: white;
+        }
+        
+        .badge-success {
+            background: #00A86B;
+            color: white;
+        }
+        
+        .service-name {
+            font-size: 1.5em;
+            color: #232F3E;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .service-cost {
+            font-size: 2.2em;
+            color: #D13212;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .service-percentage {
+            color: #546E7A;
+            font-size: 1.2em;
+            margin-top: 8px;
+        }
+        
+        .alert {
+            background: #FFF3CD;
+            border-left: 5px solid #FFC107;
+            padding: 20px;
+            border-radius: 4px;
+            margin: 25px 0;
+        }
+        
+        .alert-title {
+            color: #856404;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .alert p {
+            color: #856404;
+            line-height: 1.6;
+        }
+        
+        .recommendation-card {
+            background: white;
+            border: 2px solid #E8EAED;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .recommendation-card.high-priority {
+            border-left: 6px solid #D13212;
+            background: linear-gradient(to right, #fff5f5 0%, white 100%);
+        }
+        
+        .recommendation-title {
+            font-size: 1.4em;
+            color: #232F3E;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .instance-info {
+            background: #F9FAFB;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        
+        .instance-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #E8EAED;
+        }
+        
+        .instance-info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .label {
+            color: #546E7A;
+            font-weight: 500;
+        }
+        
+        .value {
+            color: #232F3E;
+            font-weight: 600;
+        }
+        
+        .cpu-usage {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .cpu-bar {
+            flex: 1;
+            height: 32px;
+            background: #E8EAED;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 0 15px;
+            position: relative;
+        }
+        
+        .cpu-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00A86B 0%, #FF9900 50%, #D13212 100%);
+            border-radius: 16px;
+            transition: width 0.8s ease;
+        }
+        
+        .savings-highlight {
+            background: linear-gradient(135deg, #00A86B 0%, #008855 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 168, 107, 0.3);
+        }
+        
+        .savings-amount {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        th {
+            background: #232F3E;
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #E8EAED;
+        }
+        
+        tr:hover {
+            background: #F9FAFB;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .chart-container {
+            margin: 30px 0;
+            padding: 25px;
+            background: #F9FAFB;
+            border-radius: 8px;
+        }
+        
+        .footer {
+            background: #232F3E;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .footer-text {
+            opacity: 0.8;
+            font-size: 0.95em;
+            line-height: 1.8;
+        }
+        
+        ul {
+            margin: 15px 0 15px 30px;
+            line-height: 1.8;
+        }
+        
+        li {
+            margin: 10px 0;
+        }
+        
+        strong {
+            color: #232F3E;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="aws-logo">☁️ Amazon Web Services</div>
+            <h1>Informe de Costos AWS</h1>
+            <div class="subtitle">Enero 2026 - Análisis y Recomendaciones de Optimización</div>
+        </div>
+        
+        <div class="content">
+            <!-- Resumen General -->
+            <div class="summary-card">
+                <h2>💰 Costo Total del Mes</h2>
+                <div class="cost-amount">$739.90 USD</div>
+                <div class="summary-info">
+                    <p>📅 Período: 1 de enero - 30 de enero, 2026</p>
+                    <p>🔧 Total de servicios activos: 22</p>
+                </div>
+            </div>
+            
+            <!-- Top 2 Servicios Más Costosos -->
+            <div class="section">
+                <h2 class="section-title">🏆 Top 2 Servicios Más Costosos</h2>
+                
+                <div class="service-card top-1">
+                    <div class="badge badge-danger">🥇 #1 Servicio Más Costoso</div>
+                    <div class="service-name">Amazon Elastic Compute Cloud (EC2) - Compute</div>
+                    <div class="service-cost">$299.61 USD</div>
+                    <div class="service-percentage">📊 40.5% del costo total mensual</div>
+                </div>
+                
+                <div class="service-card top-2">
+                    <div class="badge badge-warning">🥈 #2 Servicio Más Costoso</div>
+                    <div class="service-name">Amazon Relational Database Service (RDS)</div>
+                    <div class="service-cost">$138.05 USD</div>
+                    <div class="service-percentage">📊 18.7% del costo total mensual</div>
+                </div>
+                
+                <div class="alert">
+                    <div class="alert-title">📈 Análisis de Distribución de Costos</div>
+                    <p>Los dos servicios principales representan el <strong>59.2%</strong> ($437.66 USD) del costo total mensual. El resto ($302.23 USD) se distribuye entre 20 servicios adicionales, lo que indica una concentración significativa de costos en infraestructura de cómputo y bases de datos.</p>
+                </div>
+            </div>
+            
+            <!-- Recomendaciones de Optimización -->
+            <div class="section">
+                <h2 class="section-title">💡 Recomendaciones de Optimización de Costos</h2>
+                
+                <div class="recommendation-card high-priority">
+                    <div class="badge badge-danger">⚠️ ALTA PRIORIDAD</div>
+                    <div class="recommendation-title">🖥️ Instancia EC2 Infrautilizada Detectada</div>
+                    
+                    <div class="instance-info">
+                        <div class="instance-info-row">
+                            <span class="label">ID de Instancia:</span>
+                            <span class="value">i-0cf23000085aeffff</span>
+                        </div>
+                        <div class="instance-info-row">
+                            <span class="label">Nombre:</span>
+                            <span class="value">srv-mcp-prod</span>
+                        </div>
+                        <div class="instance-info-row">
+                            <span class="label">Tipo de Instancia:</span>
+                            <span class="value">m6i.2xlarge</span>
+                        </div>
+                        <div class="instance-info-row">
+                            <span class="label">Costo Mensual Actual:</span>
+                            <span class="value">$73.00 USD</span>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 25px 0 15px 0; color: #232F3E; font-size: 1.2em;">📊 Análisis de Utilización de CPU (últimos 30 días)</h3>
+                    
+                    <div class="cpu-usage">
+                        <span class="label" style="min-width: 100px;">Promedio:</span>
+                        <div class="cpu-bar">
+                            <div class="cpu-fill" style="width: 4.07%;"></div>
+                        </div>
+                        <span class="value" style="color: #00A86B; min-width: 60px; text-align: right;">4.07%</span>
+                    </div>
+                    
+                    <div class="cpu-usage">
+                        <span class="label" style="min-width: 100px;">Máximo:</span>
+                        <div class="cpu-bar">
+                            <div class="cpu-fill" style="width: 40.76%;"></div>
+                        </div>
+                        <span class="value" style="color: #FF9900; min-width: 60px; text-align: right;">40.76%</span>
+                    </div>
+                    
+                    <div class="alert" style="margin-top: 25px;">
+                        <div class="alert-title">🎯 Recomendación Específica</div>
+                        <p><strong>CONSIDERAR REDUCCIÓN DE TAMAÑO:</strong> La instancia muestra una utilización moderada-baja con un promedio de CPU del 4.1% y un máximo del 40.8%. Esto indica que la capacidad actual está significativamente sobredimensionada. Se recomienda evaluar si una instancia más pequeña sería suficiente para sus necesidades operativas.</p>
+                    </div>
+                    
+                    <div class="savings-highlight">
+                        <div style="font-size: 1.2em;">💰 Ahorro Potencial Identificado</div>
+                        <div class="savings-amount">$14.60 USD/mes</div>
+                        <div style="font-size: 1.1em; margin-top: 10px;">
+                            <strong>Ahorro Anual Estimado: $175.20 USD</strong>
+                        </div>
+                        <div style="margin-top: 15px; opacity: 0.95;">
+                            Reducción del 20% en el costo de esta instancia
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 30px 0 20px 0; color: #232F3E; font-size: 1.2em;">🔧 Plan de Acción Recomendado</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Paso</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1. Análisis Detallado</strong></td>
+                                <td>Revise los patrones de uso durante las últimas 4-8 semanas para confirmar la tendencia de baja utilización y identificar picos de carga</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2. Evaluación de Downsize</strong></td>
+                                <td>Considere cambiar a <strong>m6i.xlarge</strong> (4 vCPUs, 16 GB RAM) o <strong>m6i.large</strong> (2 vCPUs, 8 GB RAM) según los requisitos de su aplicación</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3. Prueba en Entorno No-Prod</strong></td>
+                                <td>Realice pruebas de carga en un entorno de desarrollo/staging con el nuevo tamaño de instancia antes de aplicar en producción</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4. Implementar Auto Scaling</strong></td>
+                                <td>Configure Auto Scaling Groups para ajustar automáticamente la capacidad según la demanda real, optimizando costos y rendimiento</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5. Considerar Reserved Instances</strong></td>
+                                <td>Si la carga es predecible y constante, evalúe Reserved Instances para ahorros adicionales del 30-70% sobre precios On-Demand</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Recomendaciones para RDS -->
+                <div class="recommendation-card">
+                    <div class="badge badge-warning">💡 OPORTUNIDAD DE OPTIMIZACIÓN</div>
+                    <div class="recommendation-title">🗄️ Optimización de Amazon RDS</div>
+                    <p style="margin-bottom: 20px; line-height: 1.6;">Amazon RDS representa el 18.7% de sus costos mensuales ($138.05 USD). A continuación, estrategias clave para optimizar estos costos:</p>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 35%;">Estrategia</th>
+                                <th>Ahorro Potencial</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Reserved Instances (1 año)</strong></td>
+                                <td style="color: #00A86B; font-weight: bold;">~40% ($55/mes)</td>
+                                <td>Compromiso de 1 año con pago parcial adelantado</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Reserved Instances (3 años)</strong></td>
+                                <td style="color: #00A86B; font-weight: bold;">~69% ($95/mes)</td>
+                                <td>Compromiso de 3 años con pago total adelantado</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ajuste de Tipo de Instancia</strong></td>
+                                <td style="color: #FF9900; font-weight: bold;">Variable</td>
+                                <td>Revise métricas de CPU, memoria y IOPS para dimensionar correctamente</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Optimización de Storage</strong></td>
+                                <td style="color: #FF9900; font-weight: bold;">10-20%</td>
+                                <td>Migre de gp2 a gp3 para mejor rendimiento y menor costo</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gestión de Snapshots</strong></td>
+                                <td style="color: #FF9900; font-weight: bold;">5-15%</td>
+                                <td>Revise y optimice la política de retención de snapshots automáticos</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="savings-highlight">
+                        <div style="font-size: 1.2em;">💰 Ahorro Potencial Estimado (RDS)</div>
+                        <div class="savings-amount">$55.22 USD/mes</div>
+                        <div style="font-size: 1.1em; margin-top: 10px;">
+                            <strong>Ahorro Anual: $662.64 USD</strong>
+                        </div>
+                        <div style="margin-top: 15px; opacity: 0.95;">
+                            Con Reserved Instances de 1 año (40% de ahorro)
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recomendaciones Generales -->
+                <div class="recommendation-card">
+                    <div class="badge badge-success">✅ MEJORES PRÁCTICAS</div>
+                    <div class="recommendation-title">📋 Recomendaciones Generales de Optimización</div>
+                    
+                    <ul>
+                        <li><strong>🏷️ Estrategia de Etiquetado:</strong> Implemente un sistema de etiquetado consistente (Environment, Project, Owner, CostCenter) para mejor seguimiento y asignación de costos por departamento o proyecto</li>
+                        
+                        <li><strong>🔔 AWS Cost Anomaly Detection:</strong> Active el servicio de detección de anomalías de costos para recibir alertas automáticas cuando se detecten gastos inusuales o inesperados</li>
+                        
+                        <li><strong>💵 Presupuestos AWS:</strong> Configure presupuestos mensuales con alertas al 80%, 90% y 100% del límite establecido para evitar sorpresas en la facturación</li>
+                        
+                        <li><strong>📅 Revisión Trimestral:</strong> Programe revisiones regulares de arquitectura y costos cada 3 meses para identificar nuevas oportunidades de optimización</li>
+                        
+                        <li><strong>🧹 Limpieza de Recursos:</strong> Identifique y elimine recursos no utilizados:
+                            <ul style="margin-top: 10px;">
+                                <li>EBS volumes sin adjuntar</li>
+                                <li>Snapshots antiguos sin uso</li>
+                                <li>Elastic IPs no asociados ($3.60/mes cada uno)</li>
+                                <li>Load Balancers sin tráfico</li>
+                                <li>Instancias detenidas por largo tiempo</li>
+                            </ul>
+                        </li>
+                        
+                        <li><strong>⏰ Programación de Recursos:</strong> Para entornos de desarrollo/testing, implemente programación automática para detener recursos fuera del horario laboral (ahorro potencial del 65% en esos entornos)</li>
+                        
+                        <li><strong>📊 AWS Compute Optimizer:</strong> Active y revise regularmente las recomendaciones de AWS Compute Optimizer para EC2, EBS, Lambda y Auto Scaling</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Resumen de Ahorros -->
+            <div class="section">
+                <h2 class="section-title">📊 Resumen Ejecutivo de Oportunidades de Ahorro</h2>
+                
+                <div class="chart-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Categoría de Optimización</th>
+                                <th>Ahorro Mensual</th>
+                                <th>Ahorro Anual</th>
+                                <th>Prioridad</th>
+                                <th>Esfuerzo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>EC2 - Downsize Instancia</strong></td>
+                                <td style="color: #00A86B; font-weight: bold;">$14.60</td>
+                                <td style="color: #00A86B; font-weight: bold;">$175.20</td>
+                                <td><span class="badge badge-danger">Alta</span></td>
+                                <td>Bajo</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RDS - Reserved Instances (1 año)</strong></td>
+                                <td style="color: #00A86B; font-weight: bold;">$55.22</td>
+                                <td style="color: #00A86B; font-weight: bold;">$662.64</td>
+                                <td><span class="badge badge-warning">Media</span></td>
+                                <td>Bajo</td>
+                            </tr>
+                            <tr>
+                                <td><strong>EC2 - Reserved Instances (1 año, 30%)</strong></td>
+                                <td style="color: #00A86B; font-weight: bold;">$89.88</td>
+                                <td style="color: #00A86B; font-weight: bold;">$1,078.56</td>
+                                <td><span class="badge badge-warning">Media</span></td>
+                                <td>Bajo</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Limpieza de Recursos No Utilizados</strong></td>
+                                <td style="color: #FF9900; font-weight: bold;">$10-30</td>
+                                <td style="color: #FF9900; font-weight: bold;">$120-360</td>
+                                <td><span class="badge badge-success">Baja</span></td>
+                                <td>Medio</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="savings-highlight" style="margin-top: 35px;">
+                        <div style="font-size: 1.3em;">🎯 Ahorro Total Potencial Identificado</div>
+                        <div class="savings-amount">$159.70 - $189.70 USD/mes</div>
+                        <div style="font-size: 1.2em; margin-top: 15px;">
+                            <strong>Ahorro Anual Estimado: $1,916 - $2,276 USD</strong>
+                        </div>
+                        <div style="margin-top: 20px; font-size: 1.1em; opacity: 0.95;">
+                            Esto representa una reducción del <strong>21.6% - 25.6%</strong> en sus costos mensuales actuales
+                        </div>
+                        <div style="margin-top: 15px; font-size: 0.95em; opacity: 0.9;">
+                            Costo actual: $739.90/mes → Costo optimizado: $550-$580/mes
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert" style="margin-top: 30px;">
+                    <div class="alert-title">📌 Próximos Pasos Recomendados</div>
+                    <p><strong>Semana 1-2:</strong> Implementar downsize de la instancia EC2 infrautilizada y limpiar recursos no utilizados (ahorro inmediato: ~$25-45/mes)</p>
+                    <p style="margin-top: 10px;"><strong>Semana 3-4:</strong> Analizar patrones de uso y evaluar compra de Reserved Instances para EC2 y RDS (ahorro proyectado: ~$145/mes)</p>
+                    <p style="margin-top: 10px;"><strong>Mes 2:</strong> Implementar estrategia de etiquetado, configurar alertas de presupuesto y activar Cost Anomaly Detection</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-text">
+                <p><strong>AWS Cost Explorer - Informe de Análisis y Optimización</strong></p>
+                <p>Generado el 30 de enero de 2026</p>
+                <p style="margin-top: 15px; opacity: 0.7;">Este informe fue generado automáticamente usando AWS Cost Explorer API y análisis de métricas de CloudWatch</p>
+                <p style="margin-top: 5px; opacity: 0.7;">Para más información sobre optimización de costos, visite: aws.amazon.com/aws-cost-management</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
