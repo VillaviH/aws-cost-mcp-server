@@ -163,7 +163,6 @@ If you experience issues:
 1. Reconnect the MCP server from the Kiro MCP Server view
 2. Or restart Kiro completely (Cmd+Q on macOS)
 
-See `CREDENTIAL-CACHING-FIX.md` for technical details.
 
 ### Error: "Access Denied"
 - Verifica que tu usuario AWS tenga permisos de Cost Explorer
@@ -212,8 +211,6 @@ El servidor ahora puede generar **informes HTML profesionales** con gráficos in
 "Crea un reporte visual de costos de enero 2026"
 ```
 
-Ver documentación completa en [HTML-REPORTS.md](HTML-REPORTS.md)
-
 ## 🛠️ Herramientas Disponibles
 
 ### Análisis de Costos:
@@ -235,10 +232,3 @@ Ver documentación completa en [HTML-REPORTS.md](HTML-REPORTS.md)
 12. `get_ri_coverage` - Cobertura de Reserved Instances
 13. `get_costs_by_tag` - Costos agrupados por tags
 14. **`generate_cost_report`** - Informe HTML interactivo (NUEVO!)
-
-## 📚 Documentación Adicional
-
-- [HTML-REPORTS.md](HTML-REPORTS.md) - Guía de informes HTML
-- [NEW-FEATURES.md](NEW-FEATURES.md) - Nuevas capacidades de EC2
-- [EXAMPLES.md](EXAMPLES.md) - Ejemplos de uso
-- [CREDENTIAL-CACHING-FIX.md](CREDENTIAL-CACHING-FIX.md) - Solución de problemas de caché
